@@ -52,6 +52,22 @@
         .nav-pills .nav-link { font-size: 0.74rem; padding: 5px 12px; color: #475569; background: #e2e8f0; }
         .nav-pills .nav-link.active { background-color: #0d6efd; color: #ffffff; font-weight: 600; }
 
+        .item-card-row {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .item-row-badge {
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: #0d6efd;
+            background: #e7f1ff;
+            padding: 2px 8px;
+            border-radius: 50rem;
+        }
+
         .table-excel { border-color: #dee2e6; margin-bottom: 0; }
         .table-excel th {
             background-color: #f1f5f9;
@@ -121,6 +137,8 @@
                     <div class="card-body p-2">
                         <form id="formBarangDatang" onsubmit="handleTambahData(event)">
                             <input type="hidden" id="editId">
+
+                            <!-- DATA HEADER SURAT JALAN & PO (1x untuk semua item di SJ ini) -->
                             <div class="row g-2">
                                 <div class="col-6 mb-1">
                                     <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
@@ -135,44 +153,70 @@
                                 </div>
                             </div>
                             <div class="row g-2">
-                                <div class="col-6 mb-1">
+                                <div class="col-12 mb-1">
                                     <label for="supplier" class="form-label">Supplier <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="supplier" placeholder="Nama supplier" required>
                                 </div>
-                                <div class="col-6 mb-1">
-                                    <label for="namaBarang" class="form-label">Nama Barang <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="namaBarang" placeholder="Contoh: Booklet" required>
-                                </div>
                             </div>
                             <div class="row g-2">
-                                <div class="col-4 mb-1">
+                                <div class="col-6 mb-1">
                                     <label for="noPo" class="form-label">No. PO</label>
-                                    <input type="text" class="form-control" id="noPo" placeholder="Opsional">
+                                    <input type="text" class="form-control" id="noPo" placeholder="Sama untuk 1 SJ">
                                 </div>
-                                <div class="col-4 mb-1">
+                                <div class="col-6 mb-1">
                                     <label for="noSj" class="form-label">No. SJ</label>
-                                    <input type="text" class="form-control" id="noSj" placeholder="Parsial">
-                                </div>
-                                <div class="col-4 mb-1">
-                                    <label for="qty" class="form-label">QTY <span class="text-danger">*</span></label>
-                                    <input type="number" class="form-control" id="qty" min="1" placeholder="Jumlah" required>
+                                    <input type="text" class="form-control" id="noSj" placeholder="No. Surat Jalan">
                                 </div>
                             </div>
-                            <div class="row g-2">
-                                <div class="col-6 mb-1">
-                                    <label for="unit" class="form-label">Unit <span class="text-danger">*</span></label>
-                                    <select class="form-select" id="unit" onchange="toggleUpPerSheet()" required>
-                                        <option value="" disabled selected>Pilih Unit</option>
-                                        <option value="pcs">Pcs</option>
-                                        <option value="box">Box</option>
-                                        <option value="kg">Kg</option>
-                                        <option value="roll">Roll</option>
-                                        <option value="sheet">Sheet</option>
-                                    </select>
-                                </div>
-                                <div class="col-6 mb-1" id="upSheetContainer" style="display: none;">
-                                    <label for="upPerSheet" class="form-label text-primary">UP per Sheet <span class="text-danger">*</span></label>
-                                    <input type="number" class="form-control border-primary" id="upPerSheet" min="1" placeholder="Jumlah UP">
+
+                            <hr class="my-2">
+
+                            <!-- HEADER DAFTAR BARANG DALAM 1 SJ -->
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-primary" style="font-size: 0.74rem;">
+                                    <i class="fas fa-boxes-stacked me-1"></i>Daftar Barang dalam 1 SJ
+                                </span>
+                                <button type="button" id="btnTambahBarisBarang" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.72rem;" onclick="tambahBarisBarang()">
+                                    <i class="fas fa-plus me-1"></i>Tambah Barang
+                                </button>
+                            </div>
+
+                            <!-- CONTAINER BARIS BARANG -->
+                            <div id="containerBarangSj">
+                                <div class="item-card-row" id="barang-row-0">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="item-row-badge">Barang #1</span>
+                                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 d-none btn-hapus-baris" onclick="hapusBarisBarang('barang-row-0')" title="Hapus barang">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-12 mb-1">
+                                            <label class="form-label">Nama Barang <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control input-nama-barang" placeholder="Contoh: Booklet" required>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-4 mb-1">
+                                            <label class="form-label">QTY <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control input-qty-barang" min="1" placeholder="Jumlah" required>
+                                        </div>
+                                        <div class="col-4 mb-1">
+                                            <label class="form-label">Unit <span class="text-danger">*</span></label>
+                                            <select class="form-select select-unit-barang" onchange="toggleUpRow(this)" required>
+                                                <option value="" disabled selected>Pilih Unit</option>
+                                                <option value="pcs">Pcs</option>
+                                                <option value="box">Box</option>
+                                                <option value="kg">Kg</option>
+                                                <option value="roll">Roll</option>
+                                                <option value="sheet">Sheet</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-4 mb-1 wrap-up-sheet" style="display: none;">
+                                            <label class="form-label text-primary">UP/Sheet <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control border-primary input-up-sheet" min="1" placeholder="UP">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -181,7 +225,7 @@
                                     <i class="fas fa-undo me-1"></i>Reset
                                 </button>
                                 <button type="submit" class="btn btn-primary" id="btnSimpan">
-                                    <span id="btnSimpanText"><i class="fas fa-save me-1"></i>Simpan</span>
+                                    <span id="btnSimpanText"><i class="fas fa-save me-1"></i>Simpan Semua</span>
                                 </button>
                             </div>
                         </form>
@@ -284,12 +328,13 @@
             return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
         }
 
-        window.toggleUpPerSheet = function() {
-            const unitSelect = document.getElementById('unit').value;
-            const container = document.getElementById('upSheetContainer');
-            const inputUp = document.getElementById('upPerSheet');
+        window.toggleUpRow = function(selectEl) {
+            const rowCard = selectEl.closest('.item-card-row');
+            if (!rowCard) return;
+            const container = rowCard.querySelector('.wrap-up-sheet');
+            const inputUp = rowCard.querySelector('.input-up-sheet');
 
-            if (unitSelect === 'sheet') {
+            if (selectEl.value === 'sheet') {
                 container.style.display = 'block';
                 inputUp.setAttribute('required', 'true');
             } else {
@@ -297,6 +342,80 @@
                 inputUp.removeAttribute('required');
                 inputUp.value = '';
             }
+        };
+
+        let barangRowCounter = 0;
+
+        function perbaruiNomorBarisBarang() {
+            const rows = document.querySelectorAll('#containerBarangSj .item-card-row');
+            rows.forEach((row, idx) => {
+                const badge = row.querySelector('.item-row-badge');
+                if (badge) badge.textContent = `Barang #${idx + 1}`;
+                const btnHapus = row.querySelector('.btn-hapus-baris');
+                if (btnHapus) {
+                    btnHapus.classList.toggle('d-none', rows.length <= 1);
+                }
+            });
+        }
+
+        function buatHtmlBarisBarang(rowId, showDelete) {
+            return `
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="item-row-badge">Barang</span>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 ${showDelete ? '' : 'd-none'} btn-hapus-baris" onclick="hapusBarisBarang('${rowId}')" title="Hapus barang">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="row g-2">
+                    <div class="col-12 mb-1">
+                        <label class="form-label">Nama Barang <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control input-nama-barang" placeholder="Contoh: Booklet" required>
+                    </div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-4 mb-1">
+                        <label class="form-label">QTY <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control input-qty-barang" min="1" placeholder="Jumlah" required>
+                    </div>
+                    <div class="col-4 mb-1">
+                        <label class="form-label">Unit <span class="text-danger">*</span></label>
+                        <select class="form-select select-unit-barang" onchange="toggleUpRow(this)" required>
+                            <option value="" disabled selected>Pilih Unit</option>
+                            <option value="pcs">Pcs</option>
+                            <option value="box">Box</option>
+                            <option value="kg">Kg</option>
+                            <option value="roll">Roll</option>
+                            <option value="sheet">Sheet</option>
+                        </select>
+                    </div>
+                    <div class="col-4 mb-1 wrap-up-sheet" style="display: none;">
+                        <label class="form-label text-primary">UP/Sheet <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control border-primary input-up-sheet" min="1" placeholder="UP">
+                    </div>
+                </div>
+            `;
+        }
+
+        window.tambahBarisBarang = function() {
+            barangRowCounter++;
+            const rowId = `barang-row-${barangRowCounter}`;
+            const container = document.getElementById('containerBarangSj');
+            const div = document.createElement('div');
+            div.className = 'item-card-row';
+            div.id = rowId;
+            div.innerHTML = buatHtmlBarisBarang(rowId, true);
+            container.appendChild(div);
+            perbaruiNomorBarisBarang();
+            const inputNama = div.querySelector('.input-nama-barang');
+            if (inputNama) inputNama.focus();
+        };
+
+        window.hapusBarisBarang = function(rowId) {
+            const rows = document.querySelectorAll('#containerBarangSj .item-card-row');
+            if (rows.length <= 1) return;
+            const target = document.getElementById(rowId);
+            if (target) target.remove();
+            perbaruiNomorBarisBarang();
         };
 
         window.showAndroidAlert = function(title, message, isError = false) {
@@ -318,42 +437,65 @@
                 const btnSimpan = document.getElementById('btnSimpan');
                 const btnText = document.getElementById('btnSimpanText');
                 const editId = document.getElementById('editId').value;
-                const unitVal = document.getElementById('unit').value;
+
+                const tanggalVal = document.getElementById('tanggal').value;
+                const kategoriVal = document.getElementById('kategoriBarang').value;
+                const supplierVal = document.getElementById('supplier').value.trim();
+                const valNoPo = document.getElementById('noPo').value.trim();
+                const valNoSj = document.getElementById('noSj').value.trim();
+
+                const rowCards = document.querySelectorAll('#containerBarangSj .item-card-row');
+                const daftarItem = [];
+
+                for (const card of rowCards) {
+                    const namaBarang = card.querySelector('.input-nama-barang').value.trim();
+                    const qty = Number(card.querySelector('.input-qty-barang').value);
+                    const unitVal = card.querySelector('.select-unit-barang').value;
+                    const valUp = unitVal === 'sheet' ? Number(card.querySelector('.input-up-sheet').value) : 0;
+
+                    if (!namaBarang || !Number.isFinite(qty) || qty <= 0 || !unitVal) continue;
+
+                    daftarItem.push({
+                        tanggal: tanggalVal,
+                        kategoriBarang: kategoriVal,
+                        supplier: supplierVal,
+                        namaBarang: namaBarang,
+                        noPo: valNoPo !== "" ? valNoPo : "-",
+                        noSj: valNoSj !== "" ? valNoSj : "-",
+                        qty: qty,
+                        unit: unitVal,
+                        upPerSheet: valUp
+                    });
+                }
+
+                if (daftarItem.length === 0) {
+                    showAndroidAlert("Perhatian", "Lengkapi minimal 1 data barang dengan QTY dan Unit yang valid.", true);
+                    return;
+                }
 
                 btnSimpan.disabled = true;
                 btnText.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Simpan...';
 
                 try {
-                    const valNoPo = document.getElementById('noPo').value.trim();
-                    const valNoSj = document.getElementById('noSj').value.trim();
-                    const valUp = unitVal === 'sheet' ? Number(document.getElementById('upPerSheet').value) : 0;
-
-                    const dataPayload = {
-                        tanggal: document.getElementById('tanggal').value,
-                        kategoriBarang: document.getElementById('kategoriBarang').value,
-                        supplier: document.getElementById('supplier').value,
-                        namaBarang: document.getElementById('namaBarang').value.trim(),
-                        noPo: valNoPo !== "" ? valNoPo : "-",
-                        noSj: valNoSj !== "" ? valNoSj : "-",
-                        qty: Number(document.getElementById('qty').value),
-                        unit: unitVal,
-                        upPerSheet: valUp
-                    };
-
                     if (editId) {
-                        await update(ref(db, 'barang_datang/' + editId), dataPayload);
-                        showAndroidAlert("Berhasil", "Data diperbarui!");
+                        await update(ref(db, 'barang_datang/' + editId), daftarItem[0]);
+                        showAndroidAlert("Berhasil", "Data barang berhasil diperbarui!");
                     } else {
-                        dataPayload.createdAt = Date.now();
-                        await push(ref(db, 'barang_datang'), dataPayload);
-                        showAndroidAlert("Berhasil", "Data disimpan!");
+                        const baseTime = Date.now();
+                        for (let i = 0; i < daftarItem.length; i++) {
+                            await push(ref(db, 'barang_datang'), {
+                                ...daftarItem[i],
+                                createdAt: baseTime + i
+                            });
+                        }
+                        showAndroidAlert("Berhasil", `${daftarItem.length} barang dalam 1 SJ berhasil disimpan!`);
                     }
                     resetForm();
                 } catch (error) {
                     showAndroidAlert("Gagal", "Kesalahan: " + error.message, true);
                 } finally {
                     btnSimpan.disabled = false;
-                    btnText.innerHTML = '<i class="fas fa-save me-1"></i>Simpan';
+                    btnText.innerHTML = '<i class="fas fa-save me-1"></i>Simpan Semua';
                 }
             };
 
@@ -362,8 +504,14 @@
                 document.getElementById('editId').value = '';
                 document.getElementById('tanggal').valueAsDate = new Date();
                 document.getElementById('kategoriBarang').value = 'Barang Baru';
-                document.getElementById('upSheetContainer').style.display = 'none';
-                document.getElementById('btnSimpanText').innerHTML = '<i class="fas fa-save me-1"></i>Simpan';
+                document.getElementById('btnTambahBarisBarang').classList.remove('d-none');
+
+                const container = document.getElementById('containerBarangSj');
+                container.innerHTML = `<div class="item-card-row" id="barang-row-0">${buatHtmlBarisBarang('barang-row-0', false)}</div>`;
+                barangRowCounter = 0;
+                perbaruiNomorBarisBarang();
+
+                document.getElementById('btnSimpanText').innerHTML = '<i class="fas fa-save me-1"></i>Simpan Semua';
             };
 
             const dbRef = query(ref(db, 'barang_datang'), orderByChild('createdAt'));
@@ -455,15 +603,25 @@
                 document.getElementById('tanggal').value = item.tanggal;
                 document.getElementById('kategoriBarang').value = item.kategoriBarang || 'Barang Baru';
                 document.getElementById('supplier').value = item.supplier;
-                document.getElementById('namaBarang').value = item.namaBarang;
                 document.getElementById('noPo').value = item.noPo !== '-' ? item.noPo : '';
                 document.getElementById('noSj').value = item.noSj !== '-' ? item.noSj : '';
-                document.getElementById('qty').value = item.qty;
-                document.getElementById('unit').value = item.unit;
 
-                toggleUpPerSheet();
+                // Mode edit: 1 baris barang yang dipilih
+                document.getElementById('btnTambahBarisBarang').classList.add('d-none');
+                const container = document.getElementById('containerBarangSj');
+                container.innerHTML = `<div class="item-card-row" id="barang-row-0">${buatHtmlBarisBarang('barang-row-0', false)}</div>`;
+                barangRowCounter = 0;
+                perbaruiNomorBarisBarang();
+
+                const rowCard = container.querySelector('.item-card-row');
+                rowCard.querySelector('.input-nama-barang').value = item.namaBarang;
+                rowCard.querySelector('.input-qty-barang').value = item.qty;
+                const selectUnit = rowCard.querySelector('.select-unit-barang');
+                selectUnit.value = item.unit;
+
+                toggleUpRow(selectUnit);
                 if (item.unit === 'sheet') {
-                    document.getElementById('upPerSheet').value = item.upPerSheet || '';
+                    rowCard.querySelector('.input-up-sheet').value = item.upPerSheet || '';
                 }
 
                 document.getElementById('btnSimpanText').innerHTML = '<i class="fas fa-sync-alt me-1"></i>Update';
