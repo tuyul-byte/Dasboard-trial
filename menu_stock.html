@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menu Stok</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --theme-primary: #5b21b6;
+            --theme-dark: #4c1d95;
+            --theme-light: #7c3aed;
+            --theme-soft-bg: #f5f3ff;
+            --theme-pill-bg: #e2d9f3;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.76rem;
+            color: #1e293b;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        .stok-shell {
+            padding: 8px;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .top-sub-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 7px 10px;
+            margin-bottom: 8px;
+        }
+
+        .sub-title-badge {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--theme-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sync-status-pill {
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 50rem;
+            background: #f1f5f9;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .btn-pill-sm {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 50rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-pill-sm:hover { background: #f1f5f9; }
+
+        .submenu-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .submenu-chip {
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 50rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .submenu-chip.active {
+            background: var(--theme-primary);
+            color: #ffffff;
+            border-color: var(--theme-primary);
+        }
+
+        .submenu-chip.history-chip.active {
+            background: #0f766e;
+            color: #ffffff;
+            border-color: #0f766e;
+        }
+
+        .submenu-chip.edit-chip.active {
+            background: #1d4ed8;
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+
+        .mode-tabs-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mode-tab-btn {
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .mode-tab-btn.active {
+            background: var(--theme-soft-bg);
+            color: var(--theme-dark);
+            border-color: var(--theme-light);
+        }
+
+        .card-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .suggest-anchor {
+            position: relative;
+        }
+
+        .item-suggest-box {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+            max-height: 175px;
+            overflow-y: auto;
+            margin-top: 2px;
+        }
+
+        .item-suggest-option {
+            padding: 6px 9px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+        }
+        .item-suggest-option:last-child { border-bottom: none; }
+        .item-suggest-option:active,
+        .item-suggest-option:hover {
+            background: var(--theme-soft-bg);
+        }
+        .item-suggest-name {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+        .item-suggest-meta {
+            font-size: 0.66rem;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .form-label { font-size: 0.71rem; font-weight: 700; margin-bottom: 2px; color: #334155; }
+        .form-control, .form-select { font-size: 0.75rem; padding: 5px 8px; border-radius: 8px; }
+        .btn { font-size: 0.74rem; padding: 5px 11px; border-radius: 8px; }
+
+        .table-stok th {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            padding: 5px 6px;
+            white-space: nowrap;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .table-stok td {
+            font-size: 0.71rem;
+            padding: 5px 6px;
+            vertical-align: middle;
+        }
+
+        .sheet-group-hdr {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        .sheet-roll-col {
+            min-width: 170px;
+            max-width: 240px;
+            line-height: 1.22;
+            word-break: break-word;
+            text-align: left !important;
+        }
+
+        .col-ukuran-flat,
+        .sheet-ukuran-col {
+            min-width: 112px;
+            width: 112px;
+            white-space: nowrap !important;
+            word-break: keep-all !important;
+            overflow-wrap: normal !important;
+            writing-mode: horizontal-tb !important;
+            text-align: center !important;
+        }
+
+        .sheet-spec-col {
+            min-width: 56px;
+            text-align: center !important;
+            white-space: nowrap;
+        }
+
+        .sheet-date-col {
+            min-width: 66px;
+            text-align: center !important;
+            white-space: nowrap;
+        }
+
+        .sheet-sum-in {
+            background: #f0fdf4 !important;
+            color: #15803d !important;
+            font-weight: 800;
+        }
+
+        .sheet-sum-out {
+            background: #fef2f2 !important;
+            color: #b91c1c !important;
+            font-weight: 800;
+        }
+
+        .sheet-sum-end {
+            background: #eff6ff !important;
+            color: #1d4ed8 !important;
+            font-weight: 800;
+        }
+
+        .android-dialog-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+            padding: 4px;
+        }
+        .android-btn-pill { border-radius: 50rem; font-size: 0.74rem; font-weight: 600; padding: 5px 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="stok-shell">
+        <div class="top-sub-bar">
+            <div class="sub-title-badge">
+                <i class="fas fa-boxes-stacked"></i>
+                <span id="activeSubTitle">Stok - Jumbo Roll</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <span id="syncStatusBadge" class="sync-status-pill">
+                    <i class="fas fa-circle-dot"></i><span>Menghubungkan...</span>
+                </span>
+                <button type="button" class="btn-pill-sm" onclick="downloadHtmlDenganSubMenu()" title="Simpan salinan HTML berisi sub-menu & data terbaru">
+                    <i class="fas fa-file-code"></i><span>Simpan HTML</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Baris Sub-Menu -->
+        <div id="subMenuStrip" class="submenu-strip"></div>
+
+        <!-- VIEW 1: SUB-MENU STOK AKTIF -->
+        <div id="viewStokSubMenu">
+            <div class="mode-tabs-bar">
+                <button type="button" id="tabBtnMasuk" class="mode-tab-btn active" onclick="gantiModeForm('masuk')">
+                    <i class="fas fa-arrow-down-to-line text-success me-1"></i>Barang Masuk (+Stok)
+                </button>
+                <button type="button" id="tabBtnRequest" class="mode-tab-btn" onclick="gantiModeForm('request')">
+                    <i class="fas fa-paper-plane text-danger me-1"></i>Request Pengeluaran (-Stok)
+                </button>
+            </div>
+
+            <!-- FORM 1: BARANG MASUK -->
+            <div id="panelFormMasuk" class="card-panel">
+                <form id="formBarangMasuk" onsubmit="prosesBarangMasuk(event)">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Tanggal Masuk <span class="text-danger">*</span></label>
+                            <input type="date" id="tglMasuk" class="form-control" required>
+                        </div>
+                        <div class="col-6 col-sm-3 suggest-anchor">
+                            <label class="form-label">Paper Roll / Item <span class="text-danger">*</span></label>
+                            <input type="text" id="masukNama" class="form-control" placeholder="Contoh: 13 GSM 0%ASH" autocomplete="off"
+                                onfocus="tampilkanSaranItem('masuk')"
+                                oninput="onInputNamaItem('masuk')"
+                                onblur="sembunyikanSaranItem('masuk')" required>
+                            <div id="saranMasukItem" class="item-suggest-box d-none"></div>
+                        </div>
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Ukuran</label>
+                            <input type="text" id="masukUkuran" class="form-control" list="datalistUkuran" placeholder="300 x 5000" autocomplete="off">
+                        </div>
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Origin / Asal <span class="text-danger">*</span></label>
+                            <input type="text" id="masukAsal" class="form-control" list="datalistAsalBarang" placeholder="FR / CZ / ES" autocomplete="off" required>
+                        </div>
+                        <div class="col-4 col-sm-1">
+                            <label class="form-label">QTY <span class="text-danger">*</span></label>
+                            <input type="number" id="masukJumlah" class="form-control" min="1" placeholder="0" required>
+                        </div>
+                        <div class="col-4 col-sm-1">
+                            <label class="form-label">Satuan</label>
+                            <input type="text" id="masukSatuan" class="form-control" placeholder="Roll">
+                        </div>
+                        <div class="col-4 col-sm-1 d-grid">
+                            <button type="submit" class="btn btn-success fw-bold px-2" title="Tambah Stok">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- FORM 2: REQUEST PENGELUARAN -->
+            <div id="panelFormRequest" class="card-panel d-none">
+                <form id="formRequestKeluar" onsubmit="prosesRequestKeluar(event)">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Tanggal Keluar <span class="text-danger">*</span></label>
+                            <input type="date" id="tglKeluar" class="form-control" required>
+                        </div>
+                        <div class="col-6 col-sm-3 suggest-anchor">
+                            <label class="form-label">Paper Roll / Item <span class="text-danger">*</span></label>
+                            <input type="text" id="requestNama" class="form-control" placeholder="Pilih / ketik item..." autocomplete="off"
+                                onfocus="tampilkanSaranItem('request')"
+                                oninput="onInputNamaItem('request')"
+                                onblur="sembunyikanSaranItem('request')" required>
+                            <div id="saranRequestItem" class="item-suggest-box d-none"></div>
+                        </div>
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Ukuran</label>
+                            <input type="text" id="requestUkuran" class="form-control" list="datalistUkuran" placeholder="Ukuran item..." autocomplete="off">
+                        </div>
+                        <div class="col-6 col-sm-1">
+                            <label class="form-label">QTY <span class="text-danger">*</span></label>
+                            <input type="number" id="requestJumlah" class="form-control" min="1" placeholder="0" required>
+                        </div>
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Peminta / Dept <span class="text-danger">*</span></label>
+                            <input type="text" id="requestPeminta" class="form-control" placeholder="Produksi" required>
+                        </div>
+                        <div class="col-6 col-sm-2 d-grid">
+                            <button type="submit" class="btn btn-danger fw-bold">
+                                <i class="fas fa-minus me-1"></i>Request
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <datalist id="datalistAsalBarang"></datalist>
+            <datalist id="datalistUkuran"></datalist>
+
+            <!-- TABEL STOK TERKINI -->
+            <div class="card-panel">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <span class="fw-bold text-secondary" id="totalItemInfo">0 item</span>
+                    <input type="text" id="cariItemStok" class="form-control form-control-sm" style="max-width: 190px;" placeholder="Cari item / ukuran..." oninput="renderTabelStok()">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-stok mb-0">
+                        <thead id="theadStokSubMenu">
+                            <tr>
+                                <th width="6%">No</th>
+                                <th class="sheet-roll-col">Paper Roll / Item</th>
+                                <th class="col-ukuran-flat">Ukuran</th>
+                                <th width="10%">GSM</th>
+                                <th width="10%">Origin</th>
+                                <th width="14%">Stok</th>
+                                <th width="12%">Satuan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyStokSubMenu">
+                            <tr><td colspan="7" class="text-center text-muted py-3">Belum ada data stok.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: SUB-MENU EDIT BARANG TERPISAH -->
+        <div id="viewEditSubMenu" class="d-none">
+            <div class="card-panel">
+                <div class="fw-bold text-primary mb-2">
+                    <i class="fas fa-pen-to-square me-1"></i>Form Edit Barang
+                </div>
+                <form id="formEditSubMenu" onsubmit="simpanEditSubMenu(event)">
+                    <input type="hidden" id="editSubMenuItemId">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Kategori</label>
+                            <select id="editSubMenuKategori" class="form-select" onchange="gantiKategoriEditSubMenu()"></select>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="form-label">Paper Roll / Item <span class="text-danger">*</span></label>
+                            <input type="text" id="editSubMenuNama" class="form-control" placeholder="Pilih barang di tabel bawah" required>
+                        </div>
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Ukuran</label>
+                            <input type="text" id="editSubMenuUkuran" class="form-control" list="datalistUkuran" placeholder="300 x 5000">
+                        </div>
+                        <div class="col-6 col-sm-2">
+                            <label class="form-label">Jumlah Stok <span class="text-danger">*</span></label>
+                            <input type="number" id="editSubMenuJumlah" class="form-control" min="0" required>
+                        </div>
+                        <div class="col-6 col-sm-1">
+                            <label class="form-label">Satuan</label>
+                            <input type="text" id="editSubMenuSatuan" class="form-control" placeholder="Roll">
+                        </div>
+                        <div class="col-6 col-sm-2 d-flex gap-1">
+                            <button type="submit" id="btnSimpanEditSubMenu" class="btn btn-primary fw-bold flex-fill" disabled>
+                                <i class="fas fa-check me-1"></i>Simpan
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary px-2" onclick="resetFormEditSubMenu()" title="Bersihkan">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-panel">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <span class="fw-bold text-secondary" id="totalEditItemInfo">0 item</span>
+                    <input type="text" id="cariItemEdit" class="form-control form-control-sm" style="max-width: 190px;" placeholder="Cari item untuk diedit..." oninput="renderDaftarEditBarang()">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-stok mb-0">
+                        <thead id="theadEditBarang">
+                            <tr>
+                                <th width="6%">No</th>
+                                <th class="sheet-roll-col">Paper Roll / Item</th>
+                                <th class="col-ukuran-flat">Ukuran</th>
+                                <th width="9%">GSM</th>
+                                <th width="9%">Origin</th>
+                                <th width="13%">Stok</th>
+                                <th width="10%">Satuan</th>
+                                <th width="13%">Pilih Edit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyEditBarang">
+                            <tr><td colspan="8" class="text-center text-muted py-3">Belum ada item untuk diedit.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: SUB-MENU RIWAYAT GAYA LEMBAR STOK ROLL -->
+        <div id="viewRiwayatSubMenu" class="d-none">
+            <div class="card-panel">
+                <div class="row g-2 align-items-end mb-2">
+                    <div class="col-6 col-sm-3">
+                        <label class="form-label">Filter Kategori</label>
+                        <select id="filterRiwayatSub" class="form-select" onchange="renderRiwayatSubMenu()">
+                            <option value="ALL">Semua Kategori</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <label class="form-label">Filter Pergerakan</label>
+                        <select id="filterRiwayatJenis" class="form-select" onchange="renderRiwayatSubMenu()">
+                            <option value="ALL">Semua (IN & OUT)</option>
+                            <option value="MASUK">Ada Masuk (IN)</option>
+                            <option value="KELUAR">Ada Keluar (OUT)</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label">Cari Paper Roll / Item / Ukuran / Origin</label>
+                        <input type="text" id="cariRiwayat" class="form-control" placeholder="Ketik nama item, ukuran, origin..." oninput="renderRiwayatSubMenu()">
+                    </div>
+                    <div class="col-12 col-sm-2 text-sm-end">
+                        <span class="fw-bold text-secondary d-block" style="font-size: 0.7rem;" id="totalRiwayatInfo">0 item</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-stok mb-0" id="tabelRiwayatSubMenu">
+                        <thead id="theadRiwayatSubMenu">
+                            <tr>
+                                <th colspan="5">PAPER STOCK</th>
+                                <th colspan="2">AWAL</th>
+                                <th colspan="2">PERGERAKAN</th>
+                                <th colspan="4">RINGKASAN</th>
+                            </tr>
+                            <tr>
+                                <th>No</th>
+                                <th class="sheet-roll-col">PAPER ROLL</th>
+                                <th class="sheet-spec-col">GSM</th>
+                                <th class="sheet-ukuran-col">UKURAN</th>
+                                <th class="sheet-spec-col">ORIGIN</th>
+                                <th class="sheet-date-col">AWAL</th>
+                                <th class="sheet-date-col">END STOCK</th>
+                                <th class="sheet-date-col">TGL</th>
+                                <th class="sheet-date-col">QTY</th>
+                                <th class="sheet-date-col sheet-sum-in">IN</th>
+                                <th class="sheet-date-col sheet-sum-out">OUT</th>
+                                <th class="sheet-date-col sheet-sum-end">END STOCK</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyRiwayatSubMenu">
+                            <tr><td colspan="13" class="text-center text-muted py-3">Belum ada riwayat stok.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus Permanen dengan Password -->
+    <div class="modal fade" id="modalKonfirmasiHapus" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content android-dialog-content">
+                <div class="modal-header border-0 pb-1">
+                    <h6 class="modal-title fw-bold text-danger" id="konfirmasiHapusJudul">Hapus Permanen</h6>
+                </div>
+                <div class="modal-body pt-1 pb-2">
+                    <p id="konfirmasiHapusIsi" class="mb-2">Hapus data ini secara permanen?</p>
+                    <label for="inputPasswordHapus" class="form-label">Password Konfirmasi <span class="text-danger">*</span></label>
+                    <input type="password" id="inputPasswordHapus" class="form-control" placeholder="Masukkan password..." autocomplete="off">
+                    <div id="errorPasswordHapus" class="text-danger mt-1 d-none" style="font-size: 0.68rem; font-weight: 700;">
+                        Password salah! Data tidak dihapus.
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-1">
+                    <button type="button" class="btn btn-light android-btn-pill" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" id="btnKonfirmasiHapusYa" class="btn btn-danger android-btn-pill">Hapus Permanen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pesan / Peringatan -->
+    <div class="modal fade" id="modalPesanStok" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content android-dialog-content">
+                <div class="modal-header border-0 pb-1">
+                    <h6 class="modal-title fw-bold" id="pesanJudul">Informasi</h6>
+                </div>
+                <div class="modal-body pt-1 pb-2">
+                    <p id="pesanIsi" class="mb-0"></p>
+                </div>
+                <div class="modal-footer border-0 pt-1">
+                    <button type="button" class="btn btn-primary android-btn-pill" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Konfigurasi Sub-Menu, Stok & Riwayat Tersimpan di Dalam HTML -->
+    <script id="subMenuConfig" type="application/json">
+    {
+      "submenus": [
+        { "id": "jumbo-roll", "nama": "Jumbo Roll", "satuan": "Roll" },
+        { "id": "karton", "nama": "Karton", "satuan": "Pcs" }
+      ],
+      "items": {},
+      "history": {}
+    }
+    </script>
+
+    <!-- Firebase Realtime Database SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyA_QcHO8eB6JsJZslr9kFDLIhgZu0cXHBI",
+            authDomain: "material-incomming.firebaseapp.com",
+            databaseURL: "https://material-incomming-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "material-incomming",
+            storageBucket: "material-incomming.firebasestorage.app",
+            messagingSenderId: "323944053500",
+            appId: "1:323944053500:web:b800addbf65b915dd33579"
+        };
+
+        const FIREBASE_PATH = 'gudang/menu_stok';
+        const LOCAL_KEY = 'menu_stok_dinamis_v17';
+        const HAPUS_PASSWORD = '1234';
+
+        let dbRef = null;
+        let isApplyingRemote = false;
+        let pendingDeleteAction = null;
+
+        function setSyncStatus(mode, label) {
+            const el = document.getElementById('syncStatusBadge');
+            if (!el) return;
+            const colorMap = {
+                ok: { bg: '#dcfce7', color: '#166534' },
+                sync: { bg: '#e0e7ff', color: '#3730a3' },
+                err: { bg: '#fee2e2', color: '#991b1b' },
+                local: { bg: '#f1f5f9', color: '#475569' }
+            };
+            const st = colorMap[mode] || colorMap.local;
+            el.style.background = st.bg;
+            el.style.color = st.color;
+            el.innerHTML = `<i class="fas fa-circle-dot"></i><span>${label}</span>`;
+        }
+
+        function isSpecialSubId(id) {
+            return id === 'RIWAYAT' || id === 'EDIT_BARANG';
+        }
+
+        function isKartonSubId(subId) {
+            const s = String(subId || '').trim().toLowerCase();
+            if (s === 'karton') return true;
+            const found = (stateStok && Array.isArray(stateStok.submenus))
+                ? stateStok.submenus.find(m => m.id === subId)
+                : null;
+            return Boolean(found && String(found.nama || '').trim().toLowerCase().includes('karton'));
+        }
+
+        function normalizeUkuran(val) {
+            const s = String(val || '').trim().replace(/\s*[xX*]\s*/g, ' x ');
+            return s === '' || s === '-' ? '-' : s;
+        }
+
+        function extractUkuranFromNama(nama) {
+            const match = String(nama || '').match(/(\d+(?:[.,]\d+)?\s*[xX*]\s*\d+(?:[.,]\d+)?)/);
+            return match ? normalizeUkuran(match[1]) : '-';
+        }
+
+        function parseRollSpecs(nama, ukuran, asalFallback = '') {
+            const namaStr = String(nama || '').trim();
+            const gsmMatch = namaStr.match(/(\d+(?:[.,]\d+)?)\s*GSM/i);
+            const gsm = gsmMatch ? gsmMatch[1] : '-';
+
+            const ukStr = normalizeUkuran(ukuran) !== '-' ? normalizeUkuran(ukuran) : extractUkuranFromNama(namaStr);
+            const originMatch = namaStr.match(/\b(FR|CZ|ES|ID|CN|KR|JP|TW|TH|VN|MY|IN|DE|US)\b/i);
+            const cleanAsal = String(asalFallback || '').trim();
+            const origin = originMatch
+                ? originMatch[1].toUpperCase()
+                : (cleanAsal && cleanAsal !== '-' ? cleanAsal.toUpperCase() : '-');
+
+            return { gsm, ukuran: ukStr, origin };
+        }
+
+        function resolveUkuranRecord(record, fallbackItems = []) {
+            if (record && typeof record === 'object') {
+                const direct = record.ukuran ?? record.itemUkuran ?? record.size ?? '';
+                const cleanDirect = normalizeUkuran(direct);
+                if (cleanDirect !== '-') return cleanDirect;
+
+                if (record.itemId && Array.isArray(fallbackItems)) {
+                    const byId = fallbackItems.find(it => it && it.id === record.itemId);
+                    if (byId) {
+                        const fromById = normalizeUkuran(byId.ukuran ?? byId.itemUkuran ?? byId.size ?? '');
+                        if (fromById !== '-') return fromById;
+                    }
+                }
+            }
+
+            const namaTarget = String((record && record.nama) || '').trim().toLowerCase();
+            if (namaTarget && Array.isArray(fallbackItems)) {
+                const matched = fallbackItems.find(it => String((it && it.nama) || '').trim().toLowerCase() === namaTarget);
+                if (matched) {
+                    const fromItem = normalizeUkuran(matched.ukuran ?? matched.itemUkuran ?? matched.size ?? '');
+                    if (fromItem !== '-') return fromItem;
+                }
+            }
+
+            return extractUkuranFromNama((record && record.nama) || '');
+        }
+
+        function parseTimestampFromRecord(trx, indexFallback = 0) {
+            if (trx && Number.isFinite(Number(trx.ts)) && Number(trx.ts) > 0) {
+                return Number(trx.ts);
+            }
+            const idMatch = String((trx && trx.id) || '').match(/(\d{10,})/);
+            if (idMatch) {
+                return Number(idMatch[1]);
+            }
+            const tglStr = (trx && (trx.tanggalKeluar || trx.tanggalMasuk)) || '';
+            const parsedDate = Date.parse(tglStr);
+            if (!Number.isNaN(parsedDate)) {
+                return parsedDate - indexFallback;
+            }
+            return -indexFallback;
+        }
+
+        function initFirebaseRealtime() {
+            if (!firebaseConfig.databaseURL || firebaseConfig.databaseURL.includes('YOUR_PROJECT_ID')) {
+                setSyncStatus('local', 'Lokal (Isi Config)');
+                return;
+            }
+            if (typeof firebase === 'undefined' || !firebase.database) {
+                setSyncStatus('err', 'SDK Gagal');
+                return;
+            }
+
+            try {
+                const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+                dbRef = firebase.database(app).ref(FIREBASE_PATH);
+                setSyncStatus('sync', 'Menghubungkan...');
+
+                dbRef.on('value', (snapshot) => {
+                    const remoteData = snapshot.val();
+                    setSyncStatus('ok', 'Live');
+                    if (!remoteData || typeof remoteData !== 'object') return;
+
+                    const normalized = normalisasiState(remoteData);
+                    if (normalized.updatedAt >= Number(stateStok.updatedAt || 0)) {
+                        isApplyingRemote = true;
+                        stateStok = normalized;
+                        if (!isSpecialSubId(activeSubId) && !stateStok.submenus.some(s => s.id === activeSubId)) {
+                            activeSubId = stateStok.submenus[0].id;
+                        }
+                        try {
+                            localStorage.setItem(LOCAL_KEY, JSON.stringify(stateStok));
+                        } catch (e) {}
+                        renderSubMenuStrip();
+                        setTimeout(() => { isApplyingRemote = false; }, 120);
+                    }
+                }, (err) => {
+                    setSyncStatus('err', err && err.code === 'PERMISSION_DENIED' ? 'Akses Ditolak' : 'Error DB');
+                });
+            } catch (e) {
+                setSyncStatus('err', 'Error Init');
+            }
+        }
+
+        function hariIniIso() {
+            const d = new Date();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const h = String(d.getDate()).padStart(2, '0');
+            return `${d.getFullYear()}-${m}-${h}`;
+        }
+
+        function formatTanggalPendek(tgl) {
+            if (!tgl) return '-';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const match = String(tgl).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (match) {
+                const mIdx = Math.max(0, Math.min(11, Number(match[2]) - 1));
+                return `${Number(match[3])}-${months[mIdx]}`;
+            }
+            return String(tgl);
+        }
+
+        function tampilkanPesan(judul, isi) {
+            document.getElementById('pesanJudul').textContent = judul;
+            document.getElementById('pesanIsi').textContent = isi;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPesanStok')).show();
+        }
+
+        function bukaKonfirmasiHapus(judul, isi, onConfirm) {
+            pendingDeleteAction = typeof onConfirm === 'function' ? onConfirm : null;
+            document.getElementById('konfirmasiHapusJudul').textContent = judul || 'Hapus Permanen';
+            document.getElementById('konfirmasiHapusIsi').textContent = isi || 'Hapus data ini secara permanen?';
+            const pwInput = document.getElementById('inputPasswordHapus');
+            const errEl = document.getElementById('errorPasswordHapus');
+            pwInput.value = '';
+            errEl.classList.add('d-none');
+
+            const modalEl = document.getElementById('modalKonfirmasiHapus');
+            const modalInst = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modalInst.show();
+            setTimeout(() => pwInput.focus(), 160);
+        }
+
+        function prosesKonfirmasiPasswordHapus() {
+            const pwInput = document.getElementById('inputPasswordHapus');
+            const errEl = document.getElementById('errorPasswordHapus');
+            if (pwInput.value !== HAPUS_PASSWORD) {
+                errEl.classList.remove('d-none');
+                pwInput.focus();
+                return;
+            }
+
+            const fn = pendingDeleteAction;
+            pendingDeleteAction = null;
+            pwInput.value = '';
+            errEl.classList.add('d-none');
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalKonfirmasiHapus')).hide();
+            if (typeof fn === 'function') fn();
+        }
+
+        document.getElementById('btnKonfirmasiHapusYa').addEventListener('click', prosesKonfirmasiPasswordHapus);
+        document.getElementById('inputPasswordHapus').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                prosesKonfirmasiPasswordHapus();
+            }
+        });
+
+        function normalisasiState(raw) {
+            const parsed = raw && typeof raw === 'object' ? raw : {};
+            const submenus = Array.isArray(parsed.submenus) && parsed.submenus.length > 0
+                ? parsed.submenus
+                : [
+                    { id: 'jumbo-roll', nama: 'Jumbo Roll', satuan: 'Roll' },
+                    { id: 'karton', nama: 'Karton', satuan: 'Pcs' }
+                ];
+
+            const subMap = {};
+            submenus.forEach(s => { subMap[s.id] = s.nama; });
+
+            const items = {};
+            const history = {};
+            if (parsed.items && typeof parsed.items === 'object') {
+                Object.entries(parsed.items).forEach(([k, v]) => {
+                    const arr = Array.isArray(v) ? v : Object.values(v || {});
+                    items[k] = arr.map((it, idx) => {
+                        const namaClean = String(it.nama || '').trim();
+                        const ukClean = resolveUkuranRecord(it, []);
+                        const specs = parseRollSpecs(namaClean, ukClean, it.origin || '');
+                        return {
+                            ...it,
+                            id: it.id || `item-${k}-${idx}`,
+                            nama: namaClean,
+                            ukuran: ukClean,
+                            gsm: it.gsm || specs.gsm,
+                            origin: it.origin || specs.origin,
+                            jumlah: Math.max(0, Number(it.jumlah || 0)),
+                            satuan: it.satuan || (submenus.find(s => s.id === k)?.satuan) || '-'
+                        };
+                    });
+                });
+            }
+            if (parsed.history && typeof parsed.history === 'object') {
+                Object.entries(parsed.history).forEach(([k, v]) => {
+                    const arr = Array.isArray(v) ? v : Object.values(v || {});
+                    const refItems = items[k] || [];
+                    history[k] = arr.map((hx, idx) => {
+                        const jenis = String(hx.jenis || '').toUpperCase() === 'KELUAR' ? 'KELUAR' : 'MASUK';
+                        const isStokAwal = Boolean(hx.isStokAwal);
+                        const namaClean = String(hx.nama || '').trim();
+                        const ukClean = resolveUkuranRecord(hx, refItems);
+                        const specs = parseRollSpecs(namaClean, ukClean, hx.asalBarang || '');
+                        return {
+                            ...hx,
+                            id: hx.id || `trx-${k}-${idx}`,
+                            ts: parseTimestampFromRecord(hx, idx),
+                            subId: hx.subId || k,
+                            subNama: hx.subNama || subMap[k] || k,
+                            jenis,
+                            isStokAwal,
+                            tanggalMasuk: jenis === 'MASUK' && !isStokAwal ? (hx.tanggalMasuk || '') : '',
+                            tanggalKeluar: jenis === 'KELUAR' ? (hx.tanggalKeluar || '') : '',
+                            nama: namaClean,
+                            ukuran: ukClean,
+                            gsm: hx.gsm || specs.gsm,
+                            origin: hx.origin || specs.origin,
+                            asalBarang: jenis === 'MASUK' && !isStokAwal ? String(hx.asalBarang || '').trim() : '',
+                            qty: Math.max(0, Number(hx.qty || 0)),
+                            sisaStok: Math.max(0, Number(hx.sisaStok ?? 0)),
+                            keterangan: String(hx.keterangan || '').trim() || (isStokAwal ? 'Stok Awal' : (jenis === 'MASUK' ? 'Barang Datang' : '-'))
+                        };
+                    });
+                });
+            }
+
+            return {
+                submenus,
+                items,
+                history,
+                updatedAt: Number(parsed.updatedAt || 0)
+            };
+        }
+
+        function bacaKonfigurasiAwal() {
+            const scriptEl = document.getElementById('subMenuConfig');
+            let embedded = null;
+            try {
+                embedded = JSON.parse(scriptEl.textContent || '{}');
+            } catch (e) {}
+
+            try {
+                const saved = localStorage.getItem(LOCAL_KEY);
+                if (saved) {
+                    return normalisasiState(JSON.parse(saved));
+                }
+            } catch (e) {}
+
+            return normalisasiState(embedded);
+        }
+
+        let stateStok = bacaKonfigurasiAwal();
+        let activeSubId = stateStok.submenus[0].id;
+        let lastCategorySubId = stateStok.submenus[0].id;
+        let activeFormMode = 'masuk';
+
+        document.getElementById('tglMasuk').value = hariIniIso();
+        document.getElementById('tglKeluar').value = hariIniIso();
+
+        function tulisKeBlokHtmlDanStorage(skipFirebasePush = false) {
+            stateStok.updatedAt = Date.now();
+            const jsonText = JSON.stringify(stateStok, null, 2);
+            const scriptEl = document.getElementById('subMenuConfig');
+            if (scriptEl) scriptEl.textContent = '\n' + jsonText + '\n    ';
+            try {
+                localStorage.setItem(LOCAL_KEY, JSON.stringify(stateStok));
+            } catch (e) {}
+
+            if (!skipFirebasePush && !isApplyingRemote && dbRef) {
+                setSyncStatus('sync', 'Menyimpan...');
+                dbRef.set(stateStok)
+                    .then(() => setSyncStatus('ok', 'Live'))
+                    .catch(() => setSyncStatus('err', 'Gagal Kirim'));
+            }
+        }
+
+        function getActiveSubMenu() {
+            return stateStok.submenus.find(s => s.id === activeSubId)
+                || stateStok.submenus.find(s => s.id === lastCategorySubId)
+                || stateStok.submenus[0];
+        }
+
+        function sinkronDropdownFilterRiwayat() {
+            const select = document.getElementById('filterRiwayatSub');
+            const prevVal = select.value;
+            select.innerHTML = `<option value="ALL">Semua Kategori</option>`;
+            stateStok.submenus.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub.id;
+                opt.textContent = sub.nama;
+                select.appendChild(opt);
+            });
+            if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            }
+        }
+
+        function sinkronDropdownEditKategori() {
+            const select = document.getElementById('editSubMenuKategori');
+            if (!select) return;
+            const prev = select.value || lastCategorySubId || stateStok.submenus[0].id;
+            select.innerHTML = '';
+            stateStok.submenus.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub.id;
+                opt.textContent = sub.nama;
+                select.appendChild(opt);
+            });
+            select.value = stateStok.submenus.some(s => s.id === prev) ? prev : stateStok.submenus[0].id;
+        }
+
+        function gantiModeForm(mode) {
+            activeFormMode = mode;
+            const isMasuk = mode === 'masuk';
+            document.getElementById('tabBtnMasuk').classList.toggle('active', isMasuk);
+            document.getElementById('tabBtnRequest').classList.toggle('active', !isMasuk);
+            document.getElementById('panelFormMasuk').classList.toggle('d-none', !isMasuk);
+            document.getElementById('panelFormRequest').classList.toggle('d-none', isMasuk);
+        }
+
+        function onInputNamaItem(mode) {
+            isiOtomatisUkuranDariItem(mode);
+            tampilkanSaranItem(mode);
+        }
+
+        function tampilkanSaranItem(mode) {
+            if (isSpecialSubId(activeSubId)) return;
+            const current = getActiveSubMenu();
+            const list = stateStok.items[current.id] || [];
+            const inputEl = document.getElementById(mode === 'masuk' ? 'masukNama' : 'requestNama');
+            const boxEl = document.getElementById(mode === 'masuk' ? 'saranMasukItem' : 'saranRequestItem');
+            if (!inputEl || !boxEl) return;
+
+            const kw = inputEl.value.trim().toLowerCase();
+            const matches = list.filter(it => {
+                if (!kw) return true;
+                const uk = resolveUkuranRecord(it, []);
+                const specs = parseRollSpecs(it.nama, uk, it.origin);
+                const gsmSearch = isKartonSubId(current.id) ? '' : specs.gsm;
+                const hay = `${it.nama} ${uk} ${gsmSearch} ${specs.origin}`.toLowerCase();
+                return hay.includes(kw);
+            }).slice(0, 8);
+
+            if (matches.length === 0) {
+                boxEl.classList.add('d-none');
+                boxEl.innerHTML = '';
+                return;
+            }
+
+            boxEl.innerHTML = matches.map((it, idx) => {
+                const uk = resolveUkuranRecord(it, []);
+                const stokTxt = `${Number(it.jumlah || 0).toLocaleString('id-ID')} ${it.satuan || ''}`.trim();
+                const ukTxt = uk !== '-' ? ` • ${uk}` : '';
+                return `
+                    <div class="item-suggest-option" onmousedown="pilihSaranItem('${mode}', ${idx})">
+                        <span class="item-suggest-name">${it.nama}</span>
+                        <span class="item-suggest-meta">Stok: ${stokTxt}${ukTxt}</span>
+                    </div>
+                `;
+            }).join('');
+
+            boxEl._matches = matches;
+            boxEl.classList.remove('d-none');
+        }
+
+        function pilihSaranItem(mode, idx) {
+            const boxEl = document.getElementById(mode === 'masuk' ? 'saranMasukItem' : 'saranRequestItem');
+            const matches = (boxEl && boxEl._matches) || [];
+            const item = matches[idx];
+            if (!item) return;
+
+            const namaEl = document.getElementById(mode === 'masuk' ? 'masukNama' : 'requestNama');
+            const ukuranEl = document.getElementById(mode === 'masuk' ? 'masukUkuran' : 'requestUkuran');
+            namaEl.value = item.nama || '';
+
+            const uk = resolveUkuranRecord(item, []);
+            if (uk !== '-') {
+                ukuranEl.value = uk;
+            }
+            if (mode === 'masuk') {
+                if (item.satuan) document.getElementById('masukSatuan').value = item.satuan;
+                const asalEl = document.getElementById('masukAsal');
+                if (!asalEl.value.trim() && item.origin && item.origin !== '-') {
+                    asalEl.value = item.origin;
+                }
+            }
+
+            boxEl.classList.add('d-none');
+        }
+
+        function sembunyikanSaranItem(mode) {
+            setTimeout(() => {
+                const boxEl = document.getElementById(mode === 'masuk' ? 'saranMasukItem' : 'saranRequestItem');
+                if (boxEl) boxEl.classList.add('d-none');
+            }, 140);
+        }
+
+        function isiOtomatisUkuranDariItem(mode) {
+            if (isSpecialSubId(activeSubId)) return;
+            const current = getActiveSubMenu();
+            const list = stateStok.items[current.id] || [];
+            const namaInput = document.getElementById(mode === 'masuk' ? 'masukNama' : 'requestNama').value.trim().toLowerCase();
+            if (!namaInput) return;
+
+            const matches = list.filter(x => String(x.nama || '').toLowerCase() === namaInput);
+            if (matches.length === 1) {
+                const uk = resolveUkuranRecord(matches[0], []);
+                const ukuranEl = document.getElementById(mode === 'masuk' ? 'masukUkuran' : 'requestUkuran');
+                if (!ukuranEl.value.trim()) {
+                    ukuranEl.value = uk !== '-' ? uk : '';
+                }
+                if (mode === 'masuk' && matches[0].satuan) {
+                    document.getElementById('masukSatuan').value = matches[0].satuan;
+                }
+            }
+        }
+
+        function refreshDatalistUkuran() {
+            const dl = document.getElementById('datalistUkuran');
+            if (!dl) return;
+
+            const seen = new Map();
+            Object.values(stateStok.items || {}).forEach(rows => {
+                (rows || []).forEach(r => {
+                    const uk = resolveUkuranRecord(r, []);
+                    if (uk !== '-') {
+                        const key = uk.toLowerCase();
+                        if (!seen.has(key)) seen.set(key, uk);
+                    }
+                });
+            });
+            Object.values(stateStok.history || {}).forEach(rows => {
+                (rows || []).forEach(r => {
+                    const uk = resolveUkuranRecord(r, []);
+                    if (uk !== '-') {
+                        const key = uk.toLowerCase();
+                        if (!seen.has(key)) seen.set(key, uk);
+                    }
+                });
+            });
+
+            const sorted = Array.from(seen.values()).sort((a, b) => a.localeCompare(b, 'id'));
+            dl.innerHTML = sorted.map(uk => `<option value="${uk}"></option>`).join('');
+        }
+
+        function refreshDatalistAsalBarang() {
+            const dl = document.getElementById('datalistAsalBarang');
+            if (!dl) return;
+
+            const seen = new Map();
+            Object.values(stateStok.history || {}).forEach(rows => {
+                (rows || []).forEach(r => {
+                    if (r && r.jenis === 'MASUK' && r.asalBarang) {
+                        const clean = String(r.asalBarang).trim();
+                        if (clean) {
+                            const key = clean.toLowerCase();
+                            if (!seen.has(key)) seen.set(key, clean);
+                        }
+                    }
+                });
+            });
+
+            const sorted = Array.from(seen.values()).sort((a, b) => a.localeCompare(b, 'id'));
+            dl.innerHTML = sorted.map(asal => `<option value="${asal}"></option>`).join('');
+        }
+
+        function renderSubMenuStrip() {
+            const strip = document.getElementById('subMenuStrip');
+            strip.innerHTML = '';
+
+            stateStok.submenus.forEach(sub => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'submenu-chip' + (sub.id === activeSubId ? ' active' : '');
+                btn.innerHTML = `<i class="fas fa-layer-group"></i><span>${sub.nama}</span>`;
+                btn.onclick = () => pilihSubMenu(sub.id);
+                strip.appendChild(btn);
+            });
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'submenu-chip edit-chip' + (activeSubId === 'EDIT_BARANG' ? ' active' : '');
+            editBtn.innerHTML = `<i class="fas fa-pen-to-square"></i><span>Edit Barang</span>`;
+            editBtn.onclick = () => pilihSubMenu('EDIT_BARANG');
+            strip.appendChild(editBtn);
+
+            const histBtn = document.createElement('button');
+            histBtn.type = 'button';
+            histBtn.className = 'submenu-chip history-chip' + (activeSubId === 'RIWAYAT' ? ' active' : '');
+            histBtn.innerHTML = `<i class="fas fa-clock-rotate-left"></i><span>Riwayat</span>`;
+            histBtn.onclick = () => pilihSubMenu('RIWAYAT');
+            strip.appendChild(histBtn);
+
+            refreshDatalistAsalBarang();
+            refreshDatalistUkuran();
+
+            const isHistoryView = activeSubId === 'RIWAYAT';
+            const isEditView = activeSubId === 'EDIT_BARANG';
+            const isStockView = !isHistoryView && !isEditView;
+
+            document.getElementById('viewStokSubMenu').classList.toggle('d-none', !isStockView);
+            document.getElementById('viewEditSubMenu').classList.toggle('d-none', !isEditView);
+            document.getElementById('viewRiwayatSubMenu').classList.toggle('d-none', !isHistoryView);
+
+            if (isHistoryView) {
+                document.getElementById('activeSubTitle').textContent = 'Stok - Riwayat Lembar Roll';
+                sinkronDropdownFilterRiwayat();
+                renderRiwayatSubMenu();
+            } else if (isEditView) {
+                document.getElementById('activeSubTitle').textContent = 'Stok - Edit Barang';
+                sinkronDropdownEditKategori();
+                renderDaftarEditBarang();
+            } else {
+                const current = getActiveSubMenu();
+                document.getElementById('activeSubTitle').textContent = `Stok - ${current.nama}`;
+                document.getElementById('masukSatuan').value = current.satuan || '';
+                renderTabelStok();
+            }
+        }
+
+        function pilihSubMenu(id) {
+            if (!isSpecialSubId(id)) {
+                lastCategorySubId = id;
+            }
+            activeSubId = id;
+            renderSubMenuStrip();
+        }
+
+        function prosesBarangMasuk(event) {
+            event.preventDefault();
+            const tglMasuk = document.getElementById('tglMasuk').value || hariIniIso();
+            const nama = document.getElementById('masukNama').value.trim();
+            const ukuranInput = normalizeUkuran(document.getElementById('masukUkuran').value);
+            const ukuran = ukuranInput !== '-' ? ukuranInput : extractUkuranFromNama(nama);
+            const asalBarang = document.getElementById('masukAsal').value.trim();
+            const qty = Number(document.getElementById('masukJumlah').value);
+            const current = getActiveSubMenu();
+            const satuan = document.getElementById('masukSatuan').value.trim() || current.satuan || '-';
+            if (!nama || !asalBarang || !Number.isFinite(qty) || qty <= 0) return;
+
+            if (!stateStok.items[current.id]) stateStok.items[current.id] = [];
+            if (!stateStok.history[current.id]) stateStok.history[current.id] = [];
+
+            const specs = parseRollSpecs(nama, ukuran, asalBarang);
+            let target = stateStok.items[current.id].find(
+                x => x.nama.toLowerCase() === nama.toLowerCase() && resolveUkuranRecord(x, []).toLowerCase() === ukuran.toLowerCase()
+            );
+
+            const isFirstInputItem = !target;
+            let stokSesudah = 0;
+            if (target) {
+                stokSesudah = Number(target.jumlah || 0) + qty;
+                target.jumlah = stokSesudah;
+                target.ukuran = ukuran;
+                target.gsm = specs.gsm;
+                target.origin = specs.origin;
+                target.satuan = satuan;
+            } else {
+                stokSesudah = qty;
+                target = {
+                    id: 'item-' + Date.now(),
+                    nama,
+                    ukuran,
+                    gsm: specs.gsm,
+                    origin: specs.origin,
+                    jumlah: stokSesudah,
+                    satuan
+                };
+                stateStok.items[current.id].push(target);
+            }
+
+            const nowTs = Date.now();
+            stateStok.history[current.id].unshift({
+                id: 'trx-' + nowTs,
+                ts: nowTs,
+                itemId: target.id,
+                subId: current.id,
+                subNama: current.nama,
+                jenis: 'MASUK',
+                isStokAwal: isFirstInputItem,
+                tanggalMasuk: isFirstInputItem ? '' : tglMasuk,
+                tanggalKeluar: '',
+                nama: target.nama,
+                ukuran: ukuran,
+                gsm: specs.gsm,
+                origin: specs.origin,
+                satuan: satuan,
+                asalBarang: isFirstInputItem ? '' : asalBarang,
+                qty: isFirstInputItem ? 0 : qty,
+                sisaStok: stokSesudah,
+                keterangan: isFirstInputItem ? 'Stok Awal' : 'Barang Datang'
+            });
+
+            tulisKeBlokHtmlDanStorage();
+            document.getElementById('masukNama').value = '';
+            document.getElementById('masukUkuran').value = '';
+            document.getElementById('masukAsal').value = '';
+            document.getElementById('masukJumlah').value = '';
+            refreshDatalistAsalBarang();
+            refreshDatalistUkuran();
+            renderTabelStok();
+        }
+
+        function prosesRequestKeluar(event) {
+            event.preventDefault();
+            const tglKeluar = document.getElementById('tglKeluar').value || hariIniIso();
+            const nama = document.getElementById('requestNama').value.trim();
+            const ukuranInput = document.getElementById('requestUkuran').value.trim();
+            const qty = Number(document.getElementById('requestJumlah').value);
+            const peminta = document.getElementById('requestPeminta').value.trim();
+            const current = getActiveSubMenu();
+            if (!nama || !Number.isFinite(qty) || qty <= 0 || !peminta) return;
+
+            const list = stateStok.items[current.id] || [];
+            const matchingItems = list.filter(x => x.nama.toLowerCase() === nama.toLowerCase());
+
+            if (matchingItems.length === 0) {
+                tampilkanPesan('Item Tidak Ditemukan', `Item "${nama}" belum ada di stok ${current.nama}.`);
+                return;
+            }
+
+            let target = null;
+            if (ukuranInput !== '') {
+                const normUkInput = normalizeUkuran(ukuranInput).toLowerCase();
+                target = matchingItems.find(x => resolveUkuranRecord(x, []).toLowerCase() === normUkInput);
+                if (!target) {
+                    tampilkanPesan('Ukuran Tidak Ditemukan', `Item "${nama}" dengan ukuran "${ukuranInput}" tidak ditemukan di stok ${current.nama}.`);
+                    return;
+                }
+            } else if (matchingItems.length === 1) {
+                target = matchingItems[0];
+            } else {
+                const daftarUk = matchingItems.map(m => resolveUkuranRecord(m, [])).join(', ');
+                tampilkanPesan('Pilih Ukuran Item', `Item "${nama}" memiliki beberapa ukuran (${daftarUk}). Isi kolom Ukuran terlebih dahulu.`);
+                return;
+            }
+
+            const ukuranFinal = resolveUkuranRecord(target, []);
+            const specs = parseRollSpecs(target.nama, ukuranFinal, target.origin);
+            const stokSaatIni = Number(target.jumlah || 0);
+            if (stokSaatIni < qty) {
+                tampilkanPesan('Stok Tidak Cukup', `Stok "${target.nama}" (${ukuranFinal}) tersisa ${stokSaatIni}, tidak cukup untuk request ${qty}.`);
+                return;
+            }
+
+            const sisaBaru = stokSaatIni - qty;
+            target.jumlah = sisaBaru;
+            target.gsm = specs.gsm;
+            target.origin = specs.origin;
+
+            const nowTs = Date.now();
+            if (!stateStok.history[current.id]) stateStok.history[current.id] = [];
+            stateStok.history[current.id].unshift({
+                id: 'trx-' + nowTs,
+                ts: nowTs,
+                itemId: target.id,
+                subId: current.id,
+                subNama: current.nama,
+                jenis: 'KELUAR',
+                isStokAwal: false,
+                tanggalMasuk: '',
+                tanggalKeluar: tglKeluar,
+                nama: target.nama,
+                ukuran: ukuranFinal,
+                gsm: specs.gsm,
+                origin: specs.origin,
+                satuan: target.satuan || current.satuan || '-',
+                asalBarang: '',
+                qty: qty,
+                sisaStok: sisaBaru,
+                keterangan: peminta
+            });
+
+            tulisKeBlokHtmlDanStorage();
+            document.getElementById('requestNama').value = '';
+            document.getElementById('requestUkuran').value = '';
+            document.getElementById('requestJumlah').value = '';
+            document.getElementById('requestPeminta').value = '';
+            refreshDatalistUkuran();
+            renderTabelStok();
+        }
+
+        function gantiKategoriEditSubMenu() {
+            resetFormEditSubMenu();
+            renderDaftarEditBarang();
+        }
+
+        function pilihBarangUntukEdit(itemId) {
+            const subId = document.getElementById('editSubMenuKategori').value;
+            const list = stateStok.items[subId] || [];
+            const target = list.find(x => x.id === itemId);
+            if (!target) return;
+
+            const uk = resolveUkuranRecord(target, []);
+            document.getElementById('editSubMenuItemId').value = target.id;
+            document.getElementById('editSubMenuNama').value = target.nama || '';
+            document.getElementById('editSubMenuUkuran').value = uk !== '-' ? uk : '';
+            document.getElementById('editSubMenuJumlah').value = Number(target.jumlah || 0);
+            document.getElementById('editSubMenuSatuan').value = target.satuan || '';
+            document.getElementById('btnSimpanEditSubMenu').disabled = false;
+            document.getElementById('editSubMenuNama').focus();
+        }
+
+        function resetFormEditSubMenu() {
+            document.getElementById('editSubMenuItemId').value = '';
+            document.getElementById('editSubMenuNama').value = '';
+            document.getElementById('editSubMenuUkuran').value = '';
+            document.getElementById('editSubMenuJumlah').value = '';
+            document.getElementById('editSubMenuSatuan').value = '';
+            document.getElementById('btnSimpanEditSubMenu').disabled = true;
+        }
+
+        function sinkronkanRiwayatSetelahEdit(subId, itemId, namaLama, ukuranLama, namaBaru, ukuranBaru, satuanBaru, stokBaru, selisihStok = 0) {
+            const histList = stateStok.history[subId] || [];
+            const namaLamaLower = String(namaLama || '').trim().toLowerCase();
+            const ukuranLamaLower = normalizeUkuran(ukuranLama).toLowerCase();
+            const specsBaru = parseRollSpecs(namaBaru, ukuranBaru, '');
+
+            let updatedAny = false;
+            histList.forEach(trx => {
+                if (!trx || typeof trx !== 'object') return;
+                const matchById = itemId && trx.itemId === itemId;
+                const trxNamaLower = String(trx.nama || '').trim().toLowerCase();
+                const trxUkuranLower = normalizeUkuran(trx.ukuran).toLowerCase();
+                const matchByNama = namaLamaLower && trxNamaLower === namaLamaLower && (
+                    !ukuranLamaLower || ukuranLamaLower === '-' || trxUkuranLower === '-' || trxUkuranLower === ukuranLamaLower
+                );
+
+                if (matchById || matchByNama) {
+                    updatedAny = true;
+                    trx.itemId = itemId;
+                    trx.nama = namaBaru;
+                    trx.ukuran = ukuranBaru;
+                    trx.gsm = specsBaru.gsm;
+                    if (specsBaru.origin !== '-') {
+                        trx.origin = specsBaru.origin;
+                        if (trx.jenis === 'MASUK' && !trx.isStokAwal && (!trx.asalBarang || trx.asalBarang === '-')) {
+                            trx.asalBarang = specsBaru.origin;
+                        }
+                    }
+                    if (satuanBaru) trx.satuan = satuanBaru;
+                    if (selisihStok !== 0) {
+                        trx.sisaStok = Math.max(0, Number(trx.sisaStok || 0) + selisihStok);
+                    }
+                }
+            });
+
+            if (!updatedAny) {
+                const nowTs = Date.now();
+                histList.unshift({
+                    id: 'trx-' + nowTs,
+                    ts: nowTs,
+                    itemId,
+                    subId,
+                    subNama: stateStok.submenus.find(s => s.id === subId)?.nama || subId,
+                    jenis: 'MASUK',
+                    isStokAwal: true,
+                    tanggalMasuk: '',
+                    tanggalKeluar: '',
+                    nama: namaBaru,
+                    ukuran: ukuranBaru,
+                    gsm: specsBaru.gsm,
+                    origin: specsBaru.origin,
+                    satuan: satuanBaru || '-',
+                    asalBarang: '',
+                    qty: 0,
+                    sisaStok: Math.max(0, Number(stokBaru || 0)),
+                    keterangan: 'Stok Awal'
+                });
+            }
+        }
+
+        function simpanEditSubMenu(event) {
+            event.preventDefault();
+            const subId = document.getElementById('editSubMenuKategori').value;
+            const itemId = document.getElementById('editSubMenuItemId').value;
+            const list = stateStok.items[subId] || [];
+            const target = list.find(x => x.id === itemId);
+            if (!target) {
+                tampilkanPesan('Pilih Barang', 'Silakan klik tombol Edit pada barang di tabel terlebih dahulu.');
+                return;
+            }
+
+            const namaLama = target.nama || '';
+            const ukuranLama = resolveUkuranRecord(target, []);
+            const stokLama = Number(target.jumlah || 0);
+
+            const subObj = stateStok.submenus.find(s => s.id === subId);
+            const namaBaru = document.getElementById('editSubMenuNama').value.trim();
+            const ukuranInput = normalizeUkuran(document.getElementById('editSubMenuUkuran').value);
+            const ukuranBaru = ukuranInput !== '-' ? ukuranInput : extractUkuranFromNama(namaBaru);
+            const jumlahBaru = Number(document.getElementById('editSubMenuJumlah').value);
+            const satuanBaru = document.getElementById('editSubMenuSatuan').value.trim() || (subObj && subObj.satuan) || '-';
+
+            if (!namaBaru || !Number.isFinite(jumlahBaru) || jumlahBaru < 0) return;
+
+            const specsBaru = parseRollSpecs(namaBaru, ukuranBaru, target.origin || '');
+            target.nama = namaBaru;
+            target.ukuran = ukuranBaru;
+            target.gsm = specsBaru.gsm;
+            target.origin = specsBaru.origin;
+            target.jumlah = jumlahBaru;
+            target.satuan = satuanBaru;
+
+            const selisihStok = jumlahBaru - stokLama;
+            sinkronkanRiwayatSetelahEdit(
+                subId,
+                itemId,
+                namaLama,
+                ukuranLama,
+                namaBaru,
+                ukuranBaru,
+                satuanBaru,
+                jumlahBaru,
+                selisihStok
+            );
+
+            tulisKeBlokHtmlDanStorage();
+            refreshDatalistUkuran();
+            renderDaftarEditBarang();
+            tampilkanPesan('Berhasil', `Data barang "${namaBaru}" (Ukuran: ${ukuranBaru}, Stok: ${jumlahBaru}) selaras dengan riwayat.`);
+        }
+
+        function renderDaftarEditBarang() {
+            const subId = document.getElementById('editSubMenuKategori').value || lastCategorySubId || stateStok.submenus[0].id;
+            const subObj = stateStok.submenus.find(s => s.id === subId) || stateStok.submenus[0];
+            const hideGsm = isKartonSubId(subId);
+            const keyword = (document.getElementById('cariItemEdit').value || '').trim().toLowerCase();
+            const list = (stateStok.items[subId] || []).filter(item => {
+                if (!keyword) return true;
+                const uk = resolveUkuranRecord(item, []);
+                const specs = parseRollSpecs(item.nama, uk, item.origin);
+                const gsmSearch = hideGsm ? '' : specs.gsm;
+                const hay = `${item.nama} ${uk} ${gsmSearch} ${specs.origin}`.toLowerCase();
+                return hay.includes(keyword);
+            });
+
+            document.getElementById('totalEditItemInfo').textContent = `${list.length} item (${subObj.nama})`;
+            const thead = document.getElementById('theadEditBarang');
+            const tbody = document.getElementById('tbodyEditBarang');
+
+            const itemLabel = hideGsm ? 'Item / Karton' : 'Paper Roll / Item';
+            const gsmHeader = hideGsm ? '' : `<th width="9%">GSM</th>`;
+
+            thead.innerHTML = `
+                <tr>
+                    <th width="6%">No</th>
+                    <th class="sheet-roll-col">${itemLabel}</th>
+                    <th class="col-ukuran-flat">Ukuran</th>
+                    ${gsmHeader}
+                    <th width="9%">Origin</th>
+                    <th width="13%">Stok</th>
+                    <th width="10%">Satuan</th>
+                    <th width="13%">Pilih Edit</th>
+                </tr>
+            `;
+
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                const colSpan = hideGsm ? 7 : 8;
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center text-muted py-3">Belum ada item pada kategori ${subObj.nama}.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, idx) => {
+                const uk = resolveUkuranRecord(item, []);
+                const specs = parseRollSpecs(item.nama, uk, item.origin);
+                const gsmCell = hideGsm ? '' : `<td class="text-center">${specs.gsm}</td>`;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="text-center text-muted fw-bold">${idx + 1}</td>
+                    <td><strong>${item.nama}</strong></td>
+                    <td class="col-ukuran-flat">${uk}</td>
+                    ${gsmCell}
+                    <td class="text-center">${specs.origin}</td>
+                    <td class="text-center fw-bold text-primary">${Number(item.jumlah || 0).toLocaleString('id-ID')}</td>
+                    <td class="text-center">${item.satuan || '-'}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="pilihBarangUntukEdit('${item.id}')" title="Edit Barang">
+                            <i class="fas fa-pen-to-square me-1"></i>Edit
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function hapusRiwayatRoll(subId, itemId, nama, ukuran) {
+            const labelRoll = ukuran && ukuran !== '-' ? `${nama} (${ukuran})` : nama;
+            bukaKonfirmasiHapus(
+                'Hapus Data Permanen',
+                `Hapus permanen data & riwayat "${labelRoll}"?`,
+                () => {
+                    const targetSubId = subId || lastCategorySubId || stateStok.submenus[0].id;
+                    const namaLower = String(nama || '').trim().toLowerCase();
+                    const ukLower = normalizeUkuran(ukuran).toLowerCase();
+
+                    const isMatch = (record) => {
+                        if (!record || typeof record !== 'object') return false;
+                        if (itemId && record.itemId === itemId) return true;
+                        const recNama = String(record.nama || '').trim().toLowerCase();
+                        const recUk = normalizeUkuran(resolveUkuranRecord(record, [])).toLowerCase();
+                        return Boolean(namaLower && recNama === namaLower && (ukLower === '-' || recUk === '-' || recUk === ukLower));
+                    };
+
+                    if (Array.isArray(stateStok.items[targetSubId])) {
+                        stateStok.items[targetSubId] = stateStok.items[targetSubId].filter(it => {
+                            if (!it || typeof it !== 'object') return false;
+                            if (itemId && it.id === itemId) return false;
+                            const itNama = String(it.nama || '').trim().toLowerCase();
+                            const itUk = normalizeUkuran(resolveUkuranRecord(it, [])).toLowerCase();
+                            return !(namaLower && itNama === namaLower && (ukLower === '-' || itUk === '-' || itUk === ukLower));
+                        });
+                    }
+
+                    if (Array.isArray(stateStok.history[targetSubId])) {
+                        stateStok.history[targetSubId] = stateStok.history[targetSubId].filter(trx => !isMatch(trx));
+                    }
+
+                    tulisKeBlokHtmlDanStorage();
+                    refreshDatalistAsalBarang();
+                    refreshDatalistUkuran();
+                    renderRiwayatSubMenu();
+                }
+            );
+        }
+
+        function renderTabelStok() {
+            if (isSpecialSubId(activeSubId)) return;
+            const current = getActiveSubMenu();
+            const hideGsm = isKartonSubId(current.id);
+            const keyword = (document.getElementById('cariItemStok').value || '').trim().toLowerCase();
+            const list = (stateStok.items[current.id] || []).filter(item => {
+                if (!keyword) return true;
+                const uk = resolveUkuranRecord(item, []);
+                const specs = parseRollSpecs(item.nama, uk, item.origin);
+                const gsmSearch = hideGsm ? '' : specs.gsm;
+                const hay = `${item.nama} ${uk} ${gsmSearch} ${specs.origin}`.toLowerCase();
+                return hay.includes(keyword);
+            });
+
+            document.getElementById('totalItemInfo').textContent = `${list.length} item (${current.nama})`;
+            const thead = document.getElementById('theadStokSubMenu');
+            const tbody = document.getElementById('tbodyStokSubMenu');
+
+            const itemLabel = hideGsm ? 'Item / Karton' : 'Paper Roll / Item';
+            const gsmHeader = hideGsm ? '' : `<th width="10%">GSM</th>`;
+
+            thead.innerHTML = `
+                <tr>
+                    <th width="6%">No</th>
+                    <th class="sheet-roll-col">${itemLabel}</th>
+                    <th class="col-ukuran-flat">Ukuran</th>
+                    ${gsmHeader}
+                    <th width="10%">Origin</th>
+                    <th width="14%">Stok</th>
+                    <th width="12%">Satuan</th>
+                </tr>
+            `;
+
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                const colSpan = hideGsm ? 6 : 7;
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center text-muted py-3">Belum ada item di sub-menu ${current.nama}.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, idx) => {
+                const uk = resolveUkuranRecord(item, []);
+                const specs = parseRollSpecs(item.nama, uk, item.origin);
+                const gsmCell = hideGsm ? '' : `<td class="text-center">${specs.gsm}</td>`;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="text-center text-muted fw-bold">${idx + 1}</td>
+                    <td><strong>${item.nama}</strong></td>
+                    <td class="col-ukuran-flat">${uk}</td>
+                    ${gsmCell}
+                    <td class="text-center">${specs.origin}</td>
+                    <td class="text-center fw-bold text-primary">${Number(item.jumlah || 0).toLocaleString('id-ID')}</td>
+                    <td class="text-center">${item.satuan || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function bangunBarisMatriksRoll() {
+            const filterSub = document.getElementById('filterRiwayatSub').value || 'ALL';
+            const filterJenis = document.getElementById('filterRiwayatJenis').value || 'ALL';
+            const keyword = (document.getElementById('cariRiwayat').value || '').trim().toLowerCase();
+
+            const subMap = {};
+            stateStok.submenus.forEach(s => { subMap[s.id] = s.nama; });
+
+            const rowMap = new Map();
+            const dateSet = new Set();
+
+            const ensureRow = (subId, itemId, nama, ukuran, currentStockFallback = null, asalHint = '') => {
+                const ukNorm = normalizeUkuran(ukuran);
+                const key = `${subId}::${String(nama || '').trim().toLowerCase()}::${ukNorm.toLowerCase()}`;
+                if (!rowMap.has(key)) {
+                    const specs = parseRollSpecs(nama, ukNorm, asalHint);
+                    rowMap.set(key, {
+                        key,
+                        subId,
+                        subNama: subMap[subId] || subId,
+                        itemId: itemId || '',
+                        nama: String(nama || '').trim() || '-',
+                        ukuran: ukNorm,
+                        gsm: isKartonSubId(subId) ? '-' : specs.gsm,
+                        origin: specs.origin,
+                        currentStock: currentStockFallback,
+                        awalStock: null,
+                        inQty: 0,
+                        outQty: 0,
+                        dateMoves: {},
+                        events: []
+                    });
+                }
+                const row = rowMap.get(key);
+                if (!row.itemId && itemId) row.itemId = itemId;
+                if (currentStockFallback !== null && row.currentStock === null) {
+                    row.currentStock = Number(currentStockFallback || 0);
+                }
+                if (row.origin === '-' && asalHint && asalHint !== '-') {
+                    row.origin = String(asalHint).trim().toUpperCase();
+                }
+                return row;
+            };
+
+            Object.entries(stateStok.items || {}).forEach(([subId, listItems]) => {
+                if (filterSub !== 'ALL' && subId !== filterSub) return;
+                (listItems || []).forEach(it => {
+                    if (!it || !String(it.nama || '').trim()) return;
+                    ensureRow(subId, it.id, it.nama, resolveUkuranRecord(it, []), Number(it.jumlah || 0), it.origin || '');
+                });
+            });
+
+            Object.entries(stateStok.history || {}).forEach(([subId, rows]) => {
+                if (filterSub !== 'ALL' && subId !== filterSub) return;
+                const refItems = stateStok.items[subId] || [];
+                (rows || []).forEach((r, idx) => {
+                    if (!r || typeof r !== 'object' || !String(r.nama || '').trim()) return;
+                    const uk = resolveUkuranRecord(r, refItems);
+                    const row = ensureRow(subId, r.itemId || '', r.nama, uk, null, r.origin || r.asalBarang || '');
+                    const jenis = String(r.jenis || '').toUpperCase() === 'KELUAR' ? 'KELUAR' : 'MASUK';
+                    const isStokAwal = Boolean(r.isStokAwal);
+                    const qty = Math.max(0, Number(r.qty || 0));
+                    const sisaStok = Math.max(0, Number(r.sisaStok ?? 0));
+                    const rawDate = jenis === 'MASUK' && !isStokAwal
+                        ? (r.tanggalMasuk || '')
+                        : (jenis === 'KELUAR' ? (r.tanggalKeluar || '') : '');
+
+                    row.events.push({
+                        ts: parseTimestampFromRecord(r, idx),
+                        jenis,
+                        isStokAwal,
+                        qty,
+                        sisaStok,
+                        rawDate
+                    });
+
+                    if (isStokAwal) {
+                        row.awalStock = sisaStok;
+                    } else if (jenis === 'MASUK') {
+                        row.inQty += qty;
+                    } else {
+                        row.outQty += qty;
+                    }
+
+                    if (rawDate) {
+                        const dKey = String(rawDate).slice(0, 10);
+                        dateSet.add(dKey);
+                        const signed = jenis === 'MASUK' ? qty : -qty;
+                        row.dateMoves[dKey] = (row.dateMoves[dKey] || 0) + signed;
+                    }
+                });
+            });
+
+            const sortedDates = Array.from(dateSet).sort((a, b) => a.localeCompare(b));
+
+            const finalRows = Array.from(rowMap.values()).map(row => {
+                row.events.sort((a, b) => a.ts - b.ts);
+                const endStock = row.currentStock !== null
+                    ? row.currentStock
+                    : Math.max(0, (row.awalStock || 0) + row.inQty - row.outQty);
+
+                if (row.awalStock === null) {
+                    if (row.events.length > 0) {
+                        const firstEv = row.events[0];
+                        row.awalStock = firstEv.jenis === 'MASUK'
+                            ? Math.max(0, firstEv.sisaStok - firstEv.qty)
+                            : Math.max(0, firstEv.sisaStok + firstEv.qty);
+                    } else {
+                        row.awalStock = Math.max(0, endStock - row.inQty + row.outQty);
+                    }
+                }
+
+                return {
+                    ...row,
+                    endStock
+                };
+            }).filter(row => {
+                if (filterJenis === 'MASUK' && row.inQty <= 0) return false;
+                if (filterJenis === 'KELUAR' && row.outQty <= 0) return false;
+                if (keyword) {
+                    const gsmPart = isKartonSubId(row.subId) ? '' : row.gsm;
+                    const hay = `${row.nama} ${row.ukuran} ${gsmPart} ${row.origin} ${row.subNama}`.toLowerCase();
+                    if (!hay.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            return { rows: finalRows, dates: sortedDates };
+        }
+
+        function renderRiwayatSubMenu() {
+            const filterSub = document.getElementById('filterRiwayatSub').value || 'ALL';
+            const hideGsm = isKartonSubId(filterSub);
+            const { rows, dates } = bangunBarisMatriksRoll();
+            document.getElementById('totalRiwayatInfo').textContent = `${rows.length} item`;
+
+            const thead = document.getElementById('theadRiwayatSubMenu');
+            const tbody = document.getElementById('tbodyRiwayatSubMenu');
+
+            const specColspan = hideGsm ? 4 : 5;
+            const itemLabel = hideGsm ? 'ITEM / KARTON' : 'PAPER ROLL';
+            const gsmHeaderCell = hideGsm ? '' : `<th class="sheet-spec-col">GSM</th>`;
+
+            const dateHeadersTop = dates.length > 0
+                ? `<th colspan="${dates.length}" class="sheet-group-hdr">PERGERAKAN TANGGAL</th>`
+                : '';
+            const dateHeadersSub = dates.map(d =>
+                `<th class="sheet-date-col">${formatTanggalPendek(d)}</th>`
+            ).join('');
+
+            thead.innerHTML = `
+                <tr>
+                    <th colspan="${specColspan}" class="sheet-group-hdr">${hideGsm ? 'KARTON STOCK' : 'PAPER STOCK'}</th>
+                    <th colspan="2" class="sheet-group-hdr">STOK AWAL</th>
+                    ${dateHeadersTop}
+                    <th colspan="3" class="sheet-group-hdr">RINGKASAN</th>
+                    <th rowspan="2" class="sheet-group-hdr">Aksi</th>
+                </tr>
+                <tr>
+                    <th>No</th>
+                    <th class="sheet-roll-col">${itemLabel}</th>
+                    ${gsmHeaderCell}
+                    <th class="sheet-ukuran-col">UKURAN</th>
+                    <th class="sheet-spec-col">ORIGIN</th>
+                    <th class="sheet-date-col">AWAL</th>
+                    <th class="sheet-date-col">END STOCK</th>
+                    ${dateHeadersSub}
+                    <th class="sheet-date-col sheet-sum-in">IN</th>
+                    <th class="sheet-date-col sheet-sum-out">OUT</th>
+                    <th class="sheet-date-col sheet-sum-end">END STOCK</th>
+                </tr>
+            `;
+
+            const colCount = (hideGsm ? 10 : 11) + dates.length;
+            tbody.innerHTML = '';
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colCount}" class="text-center text-muted py-3">Belum ada riwayat stok sesuai filter.</td></tr>`;
+                return;
+            }
+
+            rows.forEach((row, idx) => {
+                const rowHideGsm = hideGsm || isKartonSubId(row.subId);
+                const gsmDataCell = hideGsm
+                    ? ''
+                    : `<td class="sheet-spec-col">${rowHideGsm ? '-' : row.gsm}</td>`;
+
+                const dateCells = dates.map(d => {
+                    const val = row.dateMoves[d] || 0;
+                    if (!val) {
+                        return `<td class="text-center text-muted">-</td>`;
+                    }
+                    const cls = val > 0 ? 'text-success fw-bold' : 'text-danger fw-bold';
+                    const txt = val > 0 ? `+${val.toLocaleString('id-ID')}` : val.toLocaleString('id-ID');
+                    return `<td class="text-center ${cls}">${txt}</td>`;
+                }).join('');
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="text-center text-muted fw-bold">${idx + 1}</td>
+                    <td class="sheet-roll-col"><strong>${row.nama}</strong></td>
+                    ${gsmDataCell}
+                    <td class="sheet-ukuran-col">${row.ukuran}</td>
+                    <td class="sheet-spec-col">${row.origin}</td>
+                    <td class="text-center">${Number(row.awalStock || 0).toLocaleString('id-ID')}</td>
+                    <td class="text-center fw-semibold">${Number(row.awalStock || 0).toLocaleString('id-ID')}</td>
+                    ${dateCells}
+                    <td class="text-center sheet-sum-in">${row.inQty > 0 ? row.inQty.toLocaleString('id-ID') : '0'}</td>
+                    <td class="text-center sheet-sum-out">${row.outQty > 0 ? row.outQty.toLocaleString('id-ID') : '0'}</td>
+                    <td class="text-center sheet-sum-end">${Number(row.endStock || 0).toLocaleString('id-ID')}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" title="Hapus Permanen">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                const delBtn = tr.querySelector('button');
+                delBtn.onclick = () => hapusRiwayatRoll(row.subId, row.itemId, row.nama, row.ukuran);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function downloadHtmlDenganSubMenu() {
+            tulisKeBlokHtmlDanStorage(true);
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'menu_stok.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        renderSubMenuStrip();
+        initFirebaseRealtime();
+    </script>
+</body>
+</html>
