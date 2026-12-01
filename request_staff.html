@@ -74,7 +74,7 @@
             font-size: 0.73rem;
             vertical-align: middle;
             color: #1e293b;
-            padding: 4px 6px !important;
+            padding: 5px 6px !important;
         }
         .table-container {
             max-height: calc(100vh - 165px);
@@ -84,12 +84,30 @@
             background: #ffffff;
         }
 
-        .group-header-row td {
-            background-color: #e9f7ef !important;
-            color: #146c43 !important;
-            font-weight: 700;
-            font-size: 0.75rem;
-            border-top: 2px solid #a3cfbb;
+        .riwayat-summary-row {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        .riwayat-summary-row:hover td {
+            background-color: #f0fdf4 !important;
+        }
+        .riwayat-summary-row.is-open td {
+            background-color: #dcfce7 !important;
+        }
+        .riwayat-detail-cell {
+            background-color: #f8fafc !important;
+            padding: 6px !important;
+        }
+        .sub-riwayat-table th {
+            background-color: #e2e8f0 !important;
+            color: #1e293b !important;
+            font-size: 0.65rem !important;
+            padding: 4px 5px !important;
+        }
+        .sub-riwayat-table td {
+            background-color: #ffffff !important;
+            font-size: 0.7rem !important;
+            padding: 4px 5px !important;
         }
 
         .item-row {
@@ -310,13 +328,13 @@
                 </div>
             </div>
 
-            <!-- TAB 2: RIWAYAT PER NAMA BARANG -->
+            <!-- TAB 2: RIWAYAT PER NAMA BARANG (RINGKASAN KLIK UNTUK LIHAT TRANSAKSI) -->
             <div class="tab-pane fade" id="menu-riwayat" role="tabpanel">
                 <div class="card border rounded-3 bg-white">
                     <div class="card-header bg-dark text-white py-1 px-2 d-flex justify-content-between align-items-center gap-2">
                         <span class="fw-semibold" style="font-size: 0.74rem;">Riwayat Per Nama Barang</span>
                         <div class="input-group" style="width: 165px;">
-                            <input type="text" id="inputPencarian" class="form-control form-control-sm py-0 px-2" style="height: 26px; font-size: 0.72rem;" placeholder="Cari barang..." oninput="filterTabel()" onkeyup="filterTabel()">
+                            <input type="text" id="inputPencarian" class="form-control form-control-sm py-0 px-2" style="height: 26px; font-size: 0.72rem;" placeholder="Cari barang / peminta..." oninput="filterTabel()" onkeyup="filterTabel()">
                         </div>
                     </div>
                     <div class="card-body p-1">
@@ -324,21 +342,20 @@
                             <table class="table table-bordered table-hover table-excel align-middle mb-0" id="tabelRiwayat">
                                 <thead>
                                     <tr>
-                                        <th class="text-center" width="5%">No</th>
-                                        <th width="14%">Tanggal</th>
-                                        <th class="text-center" width="13%">Stok Awal</th>
-                                        <th class="text-center" width="11%">QTY</th>
-                                        <th class="text-center" width="13%">Sisa Stok</th>
-                                        <th>Requestor</th>
+                                        <th class="text-center" width="7%">No</th>
+                                        <th>Nama Barang</th>
+                                        <th class="text-center" width="16%">Transaksi</th>
+                                        <th class="text-center" width="18%">Total Keluar</th>
+                                        <th class="text-center" width="18%">Stok Terkini</th>
                                     </tr>
                                 </thead>
                                 <tbody id="barisDataRiwayat">
-                                    <tr><td colspan="6" class="text-center text-muted py-3">Memuat data...</td></tr>
+                                    <tr><td colspan="5" class="text-center text-muted py-3">Memuat data...</td></tr>
                                 </tbody>
                             </table>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mt-1 text-muted px-1" style="font-size: 0.68rem;">
-                            <span>Tanggal: dd/mm/yyyy</span>
+                            <span>Klik nama barang untuk melihat daftar request</span>
                             <span>Firebase DB</span>
                         </div>
                     </div>
@@ -446,6 +463,8 @@
 
         let dataRiwayat = [];
         let dataStokGlobal = [];
+        let filteredRiwayatCache = [];
+        const expandedBarangKeys = new Set();
         let isSubmittingRequest = false;
 
         function getSortedStokList() {
@@ -769,15 +788,27 @@
                 dataRiwayat = Array.from(mapUnik.values()).sort(
                     (a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)
                 );
+                filteredRiwayatCache = [...dataRiwayat];
                 filterTabel();
             });
 
+            window.toggleDetailBarang = function(encodedKey) {
+                const key = decodeURIComponent(encodedKey);
+                if (expandedBarangKeys.has(key)) {
+                    expandedBarangKeys.delete(key);
+                } else {
+                    expandedBarangKeys.add(key);
+                }
+                renderTabel(filteredRiwayatCache);
+            };
+
             window.renderTabel = function(data) {
+                filteredRiwayatCache = data;
                 const tbody = document.getElementById('barisDataRiwayat');
                 tbody.innerHTML = '';
 
                 if (data.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Belum ada request yang cocok.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">Belum ada request yang cocok.</td></tr>`;
                     return;
                 }
 
@@ -786,7 +817,7 @@
                 enriched.forEach(item => {
                     const key = normalizeName(item.namaBarang);
                     if (!grouped.has(key)) {
-                        grouped.set(key, { label: cleanText(item.namaBarang), rows: [] });
+                        grouped.set(key, { key, label: cleanText(item.namaBarang), rows: [] });
                     }
                     grouped.get(key).rows.push({ ...item, requestor: getRequestorName(item) });
                 });
@@ -795,51 +826,69 @@
                     a.label.localeCompare(b.label, 'id', { sensitivity: 'base' })
                 );
 
-                let rowCounter = 0;
-                sortedGroups.forEach(group => {
+                sortedGroups.forEach((group, gIdx) => {
+                    const isOpen = expandedBarangKeys.has(group.key);
+                    const encodedKey = encodeURIComponent(group.key);
                     const totalQtyKeluar = group.rows.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
-                    const stokMatch = dataStokGlobal.find(s => normalizeName(s.namaBarang) === normalizeName(group.label));
+                    const stokMatch = dataStokGlobal.find(s => normalizeName(s.namaBarang) === group.key);
                     const satuanLabel = stokMatch && stokMatch.satuan ? ` ${stokMatch.satuan}` : '';
                     const stokTerkiniText = stokMatch
                         ? `${Number(stokMatch.jumlah).toLocaleString()}${satuanLabel}`
                         : '-';
 
-                    const headerTr = document.createElement('tr');
-                    headerTr.className = 'group-header-row';
-                    headerTr.innerHTML = `
-                        <td colspan="6">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
-                                <span><i class="fas fa-box me-1"></i>${group.label}</span>
-                                <span class="d-flex flex-wrap gap-1">
-                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                                        Total Keluar: -${totalQtyKeluar.toLocaleString()}${satuanLabel}
-                                    </span>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                        Stok Terkini: ${stokTerkiniText}
-                                    </span>
-                                </span>
-                            </div>
+                    const summaryTr = document.createElement('tr');
+                    summaryTr.className = `riwayat-summary-row ${isOpen ? 'is-open' : ''}`;
+                    summaryTr.onclick = () => window.toggleDetailBarang(encodedKey);
+                    summaryTr.innerHTML = `
+                        <td class="text-center text-muted fw-bold">${gIdx + 1}</td>
+                        <td>
+                            <i class="fas ${isOpen ? 'fa-chevron-down' : 'fa-chevron-right'} text-success me-1" style="font-size:0.65rem;"></i>
+                            <strong>${group.label}</strong>
                         </td>
+                        <td class="text-center"><span class="badge bg-success-subtle text-success border border-success-subtle">${group.rows.length}x</span></td>
+                        <td class="text-center fw-bold text-danger">-${totalQtyKeluar.toLocaleString()}${satuanLabel}</td>
+                        <td class="text-center fw-bold text-primary">${stokTerkiniText}</td>
                     `;
-                    tbody.appendChild(headerTr);
+                    tbody.appendChild(summaryTr);
 
-                    group.rows.forEach(item => {
-                        rowCounter++;
-                        const stokAwalText = item.stokAwal !== null && item.stokAwal !== undefined ? Number(item.stokAwal).toLocaleString() : '-';
-                        const sisaText = item.sisaStok !== null && item.sisaStok !== undefined ? Number(item.sisaStok).toLocaleString() : '-';
-                        const namaRequestor = getRequestorName(item);
+                    if (isOpen) {
+                        const detailRowsHtml = group.rows.map((item, rIdx) => {
+                            const stokAwalText = item.stokAwal !== null && item.stokAwal !== undefined ? Number(item.stokAwal).toLocaleString() : '-';
+                            const sisaText = item.sisaStok !== null && item.sisaStok !== undefined ? Number(item.sisaStok).toLocaleString() : '-';
+                            return `
+                                <tr>
+                                    <td class="text-center text-muted">${rIdx + 1}</td>
+                                    <td>${formatTanggalID(item.tanggal)}</td>
+                                    <td class="text-center fw-bold text-secondary">${stokAwalText}</td>
+                                    <td class="text-center fw-bold text-danger">-${Number(item.qty).toLocaleString()}</td>
+                                    <td class="text-center fw-bold text-primary">${sisaText}</td>
+                                    <td>${getRequestorName(item)}</td>
+                                </tr>
+                            `;
+                        }).join('');
 
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td class="text-center text-muted fw-bold">${rowCounter}</td>
-                            <td>${formatTanggalID(item.tanggal)}</td>
-                            <td class="text-center fw-bold text-secondary">${stokAwalText}</td>
-                            <td class="text-center fw-bold text-danger">-${Number(item.qty).toLocaleString()}</td>
-                            <td class="text-center fw-bold text-primary">${sisaText}</td>
-                            <td>${namaRequestor}</td>
+                        const detailTr = document.createElement('tr');
+                        detailTr.innerHTML = `
+                            <td colspan="5" class="riwayat-detail-cell">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered sub-riwayat-table align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" width="7%">#</th>
+                                                <th width="16%">Tanggal</th>
+                                                <th class="text-center" width="15%">Stok Awal</th>
+                                                <th class="text-center" width="14%">QTY</th>
+                                                <th class="text-center" width="15%">Sisa Stok</th>
+                                                <th>Requestor</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>${detailRowsHtml}</tbody>
+                                    </table>
+                                </div>
+                            </td>
                         `;
-                        tbody.appendChild(tr);
-                    });
+                        tbody.appendChild(detailTr);
+                    }
                 });
             };
 
